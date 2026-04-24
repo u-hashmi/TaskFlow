@@ -1,0 +1,64 @@
+# .NET build output
+bin/
+obj/
+out/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# JetBrains Rider
+.idea/
+
+# Test results & coverage
+TestResults/
+coverage*/
+*.coverage
+*.coveragexml
+*.trx
+
+# EF Core migrations (keep the files, ignore the compiled snapshots — optional)
+# Uncomment if you want to ignore migration snapshots:
+# **/Migrations/*.Designer.cs
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment / secrets
+appsettings.*.local.json
+*.env
+.env*
+secrets.json
+
+# Blazor WASM publish output
+wwwroot/_framework/
+
+# Claude Code
+.claude/
+CLAUDE.md

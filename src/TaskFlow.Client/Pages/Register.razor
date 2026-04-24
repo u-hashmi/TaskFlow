@@ -1,0 +1,66 @@
+@page "/register"
+@attribute [AllowAnonymous]
+
+<PageTitle>Register — TaskFlow</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Class="pa-6" Elevation="3">
+        <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6">Create Account</MudText>
+
+        <MudTextField @bind-Value="_username" Label="Username" Variant="Variant.Outlined" Class="mb-3" />
+        <MudTextField @bind-Value="_email" Label="Email" Variant="Variant.Outlined" Class="mb-3"
+            InputType="InputType.Email" />
+        <MudTextField @bind-Value="_password" Label="Password" Variant="Variant.Outlined" Class="mb-4"
+            InputType="InputType.Password" />
+
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+        }
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+            OnClick="RegisterAsync" Disabled="_loading">
+            @(_loading ? "Creating account..." : "Register")
+        </MudButton>
+
+        <MudDivider Class="my-4" />
+        <MudText Align="Align.Center">
+            Already have an account? <MudLink Href="/login">Sign in</MudLink>
+        </MudText>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [Inject] private ITaskFlowApiService Api { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider Auth { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private string _username = string.Empty;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string? _error;
+    private bool _loading;
+
+    private async Task RegisterAsync()
+    {
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_username) || string.IsNullOrWhiteSpace(_email) || string.IsNullOrWhiteSpace(_password))
+        {
+            _error = "All fields are required.";
+            return;
+        }
+
+        _loading = true;
+        var result = await Api.RegisterAsync(new RegisterRequest(_username, _email, _password));
+        _loading = false;
+
+        if (result is null)
+        {
+            _error = "Registration failed. Email may already be in use.";
+            return;
+        }
+
+        await Auth.LoginAsync(result.AccessToken, result.RefreshToken);
+        Nav.NavigateTo("/dashboard");
+    }
+}

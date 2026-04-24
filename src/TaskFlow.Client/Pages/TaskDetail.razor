@@ -1,0 +1,104 @@
+@page "/tasks/{Id:guid}"
+@attribute [Authorize]
+
+<PageTitle>Task Detail — TaskFlow</PageTitle>
+
+@if (_task is null && _loading)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_task is null)
+{
+    <MudAlert Severity="Severity.Error">Task not found.</MudAlert>
+}
+else
+{
+    <MudBreadcrumbs Items="_breadcrumbs" Class="mb-4" />
+
+    <MudPaper Class="pa-4" Elevation="2">
+        <MudText Typo="Typo.h5" Class="mb-4">Edit Task</MudText>
+
+        <MudTextField @bind-Value="_title" Label="Title" Variant="Variant.Outlined" Class="mb-3" Required="true" />
+        <MudTextField @bind-Value="_description" Label="Description" Variant="Variant.Outlined" Lines="3" Class="mb-3" />
+        <MudSelect @bind-Value="_priority" Label="Priority" Variant="Variant.Outlined" Class="mb-3">
+            <MudSelectItem Value="@("Low")">Low</MudSelectItem>
+            <MudSelectItem Value="@("Medium")">Medium</MudSelectItem>
+            <MudSelectItem Value="@("High")">High</MudSelectItem>
+        </MudSelect>
+        <MudDatePicker @bind-Date="_dueDate" Label="Due Date" Variant="Variant.Outlined" Class="mb-4" Clearable="true" />
+
+        <div class="d-flex gap-2 flex-wrap">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">Save Changes</MudButton>
+            @if (_task.Status != "Completed")
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="CompleteAsync">Mark Complete</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="DeleteAsync">Delete Task</MudButton>
+            <MudButton Variant="Variant.Text" OnClick="@(() => Nav.NavigateTo("/dashboard"))">Back</MudButton>
+        </div>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 mt-3" Elevation="1">
+        <MudText Typo="Typo.body2">
+            Status: <MudChip T="string" Color="StatusColor(_task.Status)" Size="Size.Small">@_task.Status</MudChip>
+        </MudText>
+        <MudText Typo="Typo.caption">Created: @_task.CreatedAt.ToString("g") &nbsp;|&nbsp; Updated: @_task.UpdatedAt.ToString("g")</MudText>
+    </MudPaper>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [Inject] private ITaskFlowApiService Api { get; set; } = default!;
+    [Inject] private ISnackbar Snackbar { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private TaskDto? _task;
+    private bool _loading = true;
+    private string _title = string.Empty;
+    private string? _description;
+    private string _priority = "Medium";
+    private DateTime? _dueDate;
+    private List<BreadcrumbItem> _breadcrumbs = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _task = await Api.GetTaskAsync(Id);
+        _loading = false;
+        if (_task is null) return;
+        _title = _task.Title;
+        _description = _task.Description;
+        _priority = _task.Priority;
+        _dueDate = _task.DueDate;
+        _breadcrumbs = [new("Dashboard", "/dashboard"), new(_task.Title, null, disabled: true)];
+    }
+
+    private async Task SaveAsync()
+    {
+        var result = await Api.UpdateTaskAsync(Id, new UpdateTaskRequest(_title, _description, _priority, _dueDate));
+        if (result is null) { Snackbar.Add("Save failed.", Severity.Error); return; }
+        _task = result;
+        Snackbar.Add("Task saved.", Severity.Success);
+    }
+
+    private async Task CompleteAsync()
+    {
+        var result = await Api.CompleteTaskAsync(Id);
+        if (result is null) { Snackbar.Add("Complete failed.", Severity.Error); return; }
+        _task = result;
+        Snackbar.Add("Task marked as complete!", Severity.Success);
+    }
+
+    private async Task DeleteAsync()
+    {
+        var ok = await Api.DeleteTaskAsync(Id);
+        if (!ok) { Snackbar.Add("Delete failed.", Severity.Error); return; }
+        Nav.NavigateTo("/dashboard");
+    }
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "Completed" => Color.Success,
+        "InProgress" => Color.Warning,
+        _ => Color.Default
+    };
+}

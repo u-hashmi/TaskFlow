@@ -1,0 +1,59 @@
+@page "/login"
+@attribute [AllowAnonymous]
+
+<PageTitle>Login — TaskFlow</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Class="pa-6" Elevation="3">
+        <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-4">TaskFlow</MudText>
+        <MudText Typo="Typo.subtitle1" Align="Align.Center" Class="mb-6">Sign in to your account</MudText>
+
+        <MudTextField @bind-Value="_email" Label="Email" Variant="Variant.Outlined" Class="mb-3"
+            InputType="InputType.Email" />
+        <MudTextField @bind-Value="_password" Label="Password" Variant="Variant.Outlined" Class="mb-4"
+            InputType="InputType.Password" />
+
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+        }
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+            OnClick="LoginAsync" Disabled="_loading">
+            @(_loading ? "Signing in..." : "Sign In")
+        </MudButton>
+
+        <MudDivider Class="my-4" />
+        <MudText Align="Align.Center">
+            Don't have an account? <MudLink Href="/register">Register</MudLink>
+        </MudText>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [Inject] private ITaskFlowApiService Api { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider Auth { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string? _error;
+    private bool _loading;
+
+    private async Task LoginAsync()
+    {
+        _error = null;
+        _loading = true;
+        var result = await Api.LoginAsync(new LoginRequest(_email, _password));
+        _loading = false;
+
+        if (result is null)
+        {
+            _error = "Invalid email or password.";
+            return;
+        }
+
+        await Auth.LoginAsync(result.AccessToken, result.RefreshToken);
+        Nav.NavigateTo("/dashboard");
+    }
+}

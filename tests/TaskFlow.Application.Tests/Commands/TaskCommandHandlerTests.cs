@@ -1,0 +1,113 @@
+using FluentAssertions;
+using Moq;
+using TaskFlow.Application.Commands.Tasks;
+using TaskFlow.Domain.Entities;
+using TaskFlow.Domain.Exceptions;
+using TaskFlow.Domain.Repositories;
+
+namespace TaskFlow.Application.Tests.Commands;
+
+public class TaskCommandHandlerTests
+{
+    private readonly Mock<ITaskRepository> _taskRepo = new();
+    private readonly Guid _userId = Guid.NewGuid();
+
+    private TaskItem MakeTask(Guid? userId = null)
+    {
+        var task = TaskItem.Create("My Task", "desc", TaskPriority.Medium, null, userId ?? _userId);
+        return task;
+    }
+
+    [Fact]
+    public async Task UpdateTask_ByOwner_UpdatesAndReturnsDto()
+    {
+        var task = MakeTask();
+        _taskRepo.Setup(r => r.GetByIdAsync(task.Id, It.IsAny<CancellationToken>())).ReturnsAsync(task);
+        var handler = new UpdateTaskCommandHandler(_taskRepo.Object);
+
+        var result = await handler.Handle(
+            new UpdateTaskCommand(task.Id, "Updated Title", null, "High", null, _userId), CancellationToken.None);
+
+        result.Title.Should().Be("Updated Title");
+        result.Priority.Should().Be("High");
+        _taskRepo.Verify(r => r.UpdateAsync(task, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateTask_ByNonOwner_ThrowsUnauthorizedTaskAccessException()
+    {
+        var task = MakeTask();
+        _taskRepo.Setup(r => r.GetByIdAsync(task.Id, It.IsAny<CancellationToken>())).ReturnsAsync(task);
+        var handler = new UpdateTaskCommandHandler(_taskRepo.Object);
+
+        var act = async () => await handler.Handle(
+            new UpdateTaskCommand(task.Id, "x", null, "Low", null, Guid.NewGuid()), CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthorizedTaskAccessException>();
+    }
+
+    [Fact]
+    public async Task UpdateTask_NotFound_ThrowsTaskNotFoundException()
+    {
+        _taskRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((TaskItem?)null);
+        var handler = new UpdateTaskCommandHandler(_taskRepo.Object);
+
+        var act = async () => await handler.Handle(
+            new UpdateTaskCommand(Guid.NewGuid(), "x", null, "Low", null, _userId), CancellationToken.None);
+
+        await act.Should().ThrowAsync<TaskNotFoundException>();
+    }
+
+    [Fact]
+    public async Task DeleteTask_ByOwner_DeletesTask()
+    {
+        var task = MakeTask();
+        _taskRepo.Setup(r => r.GetByIdAsync(task.Id, It.IsAny<CancellationToken>())).ReturnsAsync(task);
+        var handler = new DeleteTaskCommandHandler(_taskRepo.Object);
+
+        await handler.Handle(new DeleteTaskCommand(task.Id, _userId), CancellationToken.None);
+
+        _taskRepo.Verify(r => r.DeleteAsync(task, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteTask_ByNonOwner_ThrowsUnauthorizedTaskAccessException()
+    {
+        var task = MakeTask();
+        _taskRepo.Setup(r => r.GetByIdAsync(task.Id, It.IsAny<CancellationToken>())).ReturnsAsync(task);
+        var handler = new DeleteTaskCommandHandler(_taskRepo.Object);
+
+        var act = async () => await handler.Handle(
+            new DeleteTaskCommand(task.Id, Guid.NewGuid()), CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthorizedTaskAccessException>();
+    }
+
+    [Fact]
+    public async Task CompleteTask_ByOwner_MarksComplete()
+    {
+        var task = MakeTask();
+        _taskRepo.Setup(r => r.GetByIdAsync(task.Id, It.IsAny<CancellationToken>())).ReturnsAsync(task);
+        var handler = new CompleteTaskCommandHandler(_taskRepo.Object);
+
+        var result = await handler.Handle(new CompleteTaskCommand(task.Id, _userId), CancellationToken.None);
+
+        result.Status.Should().Be("Completed");
+        _taskRepo.Verify(r => r.UpdateAsync(task, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CompleteTask_AlreadyCompleted_ThrowsDomainException()
+    {
+        var task = MakeTask();
+        task.Complete();
+        _taskRepo.Setup(r => r.GetByIdAsync(task.Id, It.IsAny<CancellationToken>())).ReturnsAsync(task);
+        var handler = new CompleteTaskCommandHandler(_taskRepo.Object);
+
+        var act = async () => await handler.Handle(
+            new CompleteTaskCommand(task.Id, _userId), CancellationToken.None);
+
+        await act.Should().ThrowAsync<Exception>().WithMessage("*already completed*");
+    }
+}

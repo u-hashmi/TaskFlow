@@ -1,0 +1,55 @@
+@using TaskFlow.Application.DTOs
+
+<MudCard Elevation="2" Class="h-100">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h6" Style="word-break:break-word">@Task.Title</MudText>
+        </CardHeaderContent>
+        <CardHeaderActions>
+            <MudChip T="string" Color="PriorityColor(Task.Priority)" Size="Size.Small">@Task.Priority</MudChip>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        @if (Task.Description is not null)
+        {
+            <MudText Typo="Typo.body2" Class="mb-2">@Task.Description</MudText>
+        }
+        <MudChip T="string" Color="StatusColor(Task.Status)" Size="Size.Small">@Task.Status</MudChip>
+        @if (Task.DueDate.HasValue)
+        {
+            <MudText Typo="Typo.caption" Class="ml-2">Due: @Task.DueDate.Value.ToString("MMM d, yyyy")</MudText>
+        }
+    </MudCardContent>
+    <MudCardActions>
+        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
+            OnClick="@(() => OnEdit.InvokeAsync(Task))" Title="Edit" />
+        @if (Task.Status != "Completed")
+        {
+            <MudIconButton Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small"
+                OnClick="@(() => OnComplete.InvokeAsync(Task))" Title="Mark complete" />
+        }
+        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+            OnClick="@(() => OnDelete.InvokeAsync(Task))" Title="Delete" />
+    </MudCardActions>
+</MudCard>
+
+@code {
+    [Parameter, EditorRequired] public TaskDto Task { get; set; } = default!;
+    [Parameter] public EventCallback<TaskDto> OnEdit { get; set; }
+    [Parameter] public EventCallback<TaskDto> OnComplete { get; set; }
+    [Parameter] public EventCallback<TaskDto> OnDelete { get; set; }
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "Completed" => Color.Success,
+        "InProgress" => Color.Warning,
+        _ => Color.Default
+    };
+
+    private static Color PriorityColor(string priority) => priority switch
+    {
+        "High" => Color.Error,
+        "Medium" => Color.Warning,
+        _ => Color.Default
+    };
+}

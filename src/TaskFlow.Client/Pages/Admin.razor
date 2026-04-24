@@ -1,0 +1,89 @@
+@page "/admin"
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Admin — TaskFlow</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Administration</MudText>
+
+<MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true">
+    <MudTabPanel Text="Users">
+        @if (_users is null)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else
+        {
+            <MudTable Items="_users" Hover="true" Class="mt-2">
+                <HeaderContent>
+                    <MudTh>Username</MudTh><MudTh>Email</MudTh><MudTh>Role</MudTh><MudTh>Badge</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>@context.Username</MudTd>
+                    <MudTd>@context.Email</MudTd>
+                    <MudTd>
+                        <MudSelect T="string" Value="@context.Role" ValueChanged="@(r => ChangeRole(context.Id, r))"
+                            Variant="Variant.Outlined" Dense="true">
+                            <MudSelectItem Value="@("User")">User</MudSelectItem>
+                            <MudSelectItem Value="@("Admin")">Admin</MudSelectItem>
+                        </MudSelect>
+                    </MudTd>
+                    <MudTd>
+                        <MudChip T="string" Color="@GetRoleColor(context.Role)" Size="Size.Small">@context.Role</MudChip>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </MudTabPanel>
+
+    <MudTabPanel Text="Audit Logs" OnClick="LoadLogsAsync">
+        @if (_logs is null)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else
+        {
+            <MudTable Items="_logs" Hover="true" Dense="true" Class="mt-2">
+                <HeaderContent>
+                    <MudTh>Time</MudTh><MudTh>Action</MudTh><MudTh>Entity</MudTh><MudTh>User</MudTh><MudTh>Details</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>@context.Timestamp.ToString("g")</MudTd>
+                    <MudTd>@context.Action</MudTd>
+                    <MudTd>@context.EntityType/@context.EntityId</MudTd>
+                    <MudTd>@context.Username</MudTd>
+                    <MudTd>@context.Details</MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </MudTabPanel>
+</MudTabs>
+
+@code {
+    [Inject] private ITaskFlowApiService Api { get; set; } = default!;
+    [Inject] private ISnackbar Snackbar { get; set; } = default!;
+
+    private IReadOnlyList<UserDto>? _users;
+    private IReadOnlyList<AuditLogDto>? _logs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _users = await Api.GetUsersAsync();
+    }
+
+    private async Task LoadLogsAsync()
+    {
+        if (_logs is null)
+            _logs = await Api.GetAuditLogsAsync();
+    }
+
+    private async Task ChangeRole(Guid userId, string role)
+    {
+        var result = await Api.ChangeRoleAsync(userId, new ChangeRoleRequest(role));
+        if (result is null) { Snackbar.Add("Failed to change role.", Severity.Error); return; }
+        _users = await Api.GetUsersAsync();
+        Snackbar.Add($"Role updated to {role}.", Severity.Success);
+    }
+
+    private static Color GetRoleColor(string role) =>
+        role == "Admin" ? Color.Primary : Color.Default;
+}
