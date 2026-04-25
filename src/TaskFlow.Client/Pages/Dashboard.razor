@@ -56,29 +56,17 @@ else
     </MudGrid>
 }
 
-<MudDialog @bind-IsVisible="_showCreate">
-    <TitleContent><MudText Typo="Typo.h6">New Task</MudText></TitleContent>
-    <DialogContent>
-        <TaskForm Model="_newTask" ModelChanged="@(m => _newTask = m)" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="@(() => _showCreate = false)">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateTaskAsync">Create</MudButton>
-    </DialogActions>
-</MudDialog>
-
 @code {
     [Inject] private ITaskFlowApiService Api { get; set; } = default!;
     [Inject] private ISnackbar Snackbar { get; set; } = default!;
     [Inject] private NavigationManager Nav { get; set; } = default!;
+    [Inject] private IDialogService DialogService { get; set; } = default!;
 
     private List<TaskDto> _tasks = [];
     private bool _loading;
     private string? _search;
     private string? _status;
     private string? _priority;
-    private bool _showCreate;
-    private CreateTaskRequest _newTask = new(string.Empty, null, "Medium", null);
 
     protected override async Task OnInitializedAsync() => await LoadTasksAsync();
 
@@ -86,28 +74,26 @@ else
     {
         _loading = true;
         var result = await Api.GetTasksAsync(_search, _status, _priority);
-        _tasks = result?.Tasks.ToList() ?? [];
+        if (result is null)
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+        _tasks = result.Tasks.ToList();
         _loading = false;
     }
 
-    private void OpenCreateDialog()
+    private async Task OpenCreateDialog()
     {
-        _newTask = new CreateTaskRequest(string.Empty, null, "Medium", null);
-        _showCreate = true;
-    }
-
-    private async Task CreateTaskAsync()
-    {
-        if (string.IsNullOrWhiteSpace(_newTask.Title))
+        var dialog = await DialogService.ShowAsync<CreateTaskDialog>("New Task");
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: CreateTaskRequest req })
         {
-            Snackbar.Add("Title is required.", Severity.Warning);
-            return;
+            var created = await Api.CreateTaskAsync(req);
+            if (created is null) { Snackbar.Add("Failed to create task.", Severity.Error); return; }
+            Snackbar.Add("Task created!", Severity.Success);
+            await LoadTasksAsync();
         }
-        var result = await Api.CreateTaskAsync(_newTask);
-        if (result is null) { Snackbar.Add("Failed to create task.", Severity.Error); return; }
-        _showCreate = false;
-        Snackbar.Add("Task created!", Severity.Success);
-        await LoadTasksAsync();
     }
 
     private async Task CompleteTask(TaskDto task)

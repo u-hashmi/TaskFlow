@@ -48,6 +48,9 @@ using (var scope = app.Services.CreateScope())
         db.Database.Migrate();
 }
 
+app.UseBlazorFrameworkFiles();
+app.UseStaticFiles();
+
 app.MapOpenApi();
 app.MapScalarApiReference();
 
@@ -56,9 +59,6 @@ app.UseAuthentication();
 app.UseMiddleware<AuditMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
-
-app.UseBlazorFrameworkFiles();
-app.UseStaticFiles();
 app.MapFallbackToFile("index.html");
 
 app.Run();

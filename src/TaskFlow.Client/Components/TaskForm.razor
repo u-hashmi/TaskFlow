@@ -1,22 +1,28 @@
 @using TaskFlow.Application.DTOs
 
-<MudTextField Value="@Model.Title" ValueChanged="@((string v) => Model = Model with { Title = v })"
+<MudTextField Value="@Model.Title" ValueChanged="@((string v) => UpdateModel(Model with { Title = v }))"
     Label="Title" Variant="Variant.Outlined" Class="mb-3" Required="true" />
 
-<MudTextField Value="@Model.Description" ValueChanged="@((string? v) => Model = Model with { Description = v })"
+<MudTextField Value="@Model.Description" ValueChanged="@((string? v) => UpdateModel(Model with { Description = v }))"
     Label="Description" Variant="Variant.Outlined" Lines="3" Class="mb-3" />
 
-<MudSelect T="string" Value="@Model.Priority" ValueChanged="@(v => Model = Model with { Priority = v })"
+<MudSelect T="string" Value="@Model.Priority" ValueChanged="@(v => UpdateModel(Model with { Priority = v }))"
     Label="Priority" Variant="Variant.Outlined" Class="mb-3">
     <MudSelectItem Value="@("Low")">Low</MudSelectItem>
     <MudSelectItem Value="@("Medium")">Medium</MudSelectItem>
     <MudSelectItem Value="@("High")">High</MudSelectItem>
 </MudSelect>
 
-<MudDatePicker Date="@Model.DueDate" DateChanged="@(d => Model = Model with { DueDate = d })"
+<MudDatePicker Date="@Model.DueDate" DateChanged="@(d => UpdateModel(Model with { DueDate = d }))"
     Label="Due Date" Variant="Variant.Outlined" Class="mb-3" Clearable="true" />
 
 @code {
     [Parameter, EditorRequired] public CreateTaskRequest Model { get; set; } = default!;
     [Parameter] public EventCallback<CreateTaskRequest> ModelChanged { get; set; }
+
+    private async Task UpdateModel(CreateTaskRequest updated)
+    {
+        Model = updated;
+        await ModelChanged.InvokeAsync(updated);
+    }
 }

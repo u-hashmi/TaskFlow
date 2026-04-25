@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TaskFlow.Application\TaskFlow.Application.csproj" />
     <ProjectReference Include="..\TaskFlow.Infrastructure\TaskFlow.Infrastructure.csproj" />
+    <ProjectReference Include="..\TaskFlow.Client\TaskFlow.Client.csproj" />
   </ItemGroup>
 
   <ItemGroup>

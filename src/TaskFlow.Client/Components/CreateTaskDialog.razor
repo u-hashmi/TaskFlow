@@ -1,0 +1,24 @@
+@using TaskFlow.Application.DTOs
+
+<MudDialog>
+    <DialogContent>
+        <TaskForm Model="_model" ModelChanged="@(m => _model = m)" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => MudDialog.Cancel())">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit">Create</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private CreateTaskRequest _model = new(string.Empty, null, "Medium", null);
+
+    private void Submit()
+    {
+        if (string.IsNullOrWhiteSpace(_model.Title))
+            return;
+        MudDialog.Close(DialogResult.Ok(_model));
+    }
+}

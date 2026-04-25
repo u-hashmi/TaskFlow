@@ -26,11 +26,15 @@ public class TaskFlowApiService(HttpClient http) : ITaskFlowApiService
     public async Task<TaskListResponse?> GetTasksAsync(string? search = null, string? status = null, string? priority = null)
     {
         var qs = BuildQuery(("search", search), ("status", status), ("priority", priority));
-        return await http.GetFromJsonAsync<TaskListResponse>($"api/tasks{qs}");
+        var res = await http.GetAsync($"api/tasks{qs}");
+        return res.IsSuccessStatusCode ? await res.Content.ReadFromJsonAsync<TaskListResponse>() : null;
     }
 
-    public Task<TaskDto?> GetTaskAsync(Guid id) =>
-        http.GetFromJsonAsync<TaskDto>($"api/tasks/{id}");
+    public async Task<TaskDto?> GetTaskAsync(Guid id)
+    {
+        var res = await http.GetAsync($"api/tasks/{id}");
+        return res.IsSuccessStatusCode ? await res.Content.ReadFromJsonAsync<TaskDto>() : null;
+    }
 
     public Task<TaskDto?> CreateTaskAsync(CreateTaskRequest req) =>
         PostAndRead<TaskDto>("api/tasks", req);

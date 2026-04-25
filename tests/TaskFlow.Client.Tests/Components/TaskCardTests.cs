@@ -30,33 +30,53 @@ public sealed class TaskCardTests : IAsyncLifetime
     [Fact]
     public void TaskCard_RendersTitle()
     {
+        //Arrange
         var task = MakeDto("Buy groceries");
+
+        //Act
         var cut = _ctx.Render<TaskCard>(p => p.Add(c => c.Task, task));
+
+        //Assert
         cut.Markup.Should().Contain("Buy groceries");
     }
 
     [Fact]
     public void TaskCard_RendersStatusChip()
     {
+        //Arrange
         var task = MakeDto(status: "Completed");
+
+        //Act
         var cut = _ctx.Render<TaskCard>(p => p.Add(c => c.Task, task));
+
+        //Assert
         cut.Markup.Should().Contain("Completed");
     }
 
     [Fact]
     public void TaskCard_HighPriority_RendersHighLabel()
     {
+        //Arrange
         var task = MakeDto(priority: "High");
+
+        //Act
         var cut = _ctx.Render<TaskCard>(p => p.Add(c => c.Task, task));
+
+        //Assert
         cut.Markup.Should().Contain("High");
     }
 
     [Fact]
     public void TaskCard_WhenCompleted_DoesNotShowCompleteButton()
     {
+        //Arrange
         var task = MakeDto(status: "Completed");
+
+        //Act
         var cut = _ctx.Render<TaskCard>(p => p.Add(c => c.Task, task));
         var buttons = cut.FindAll("button");
+
+        //Assert
         // Edit and Delete should still be present (2 buttons); Complete button hidden
         buttons.Count.Should().Be(2);
     }
@@ -64,9 +84,14 @@ public sealed class TaskCardTests : IAsyncLifetime
     [Fact]
     public void TaskCard_WhenPending_ShowsCompleteButton()
     {
+        //Arrange
         var task = MakeDto(status: "Pending");
+
+        //Act
         var cut = _ctx.Render<TaskCard>(p => p.Add(c => c.Task, task));
         var buttons = cut.FindAll("button");
+
+        //Assert
         // Edit + Complete + Delete = 3 buttons
         buttons.Count.Should().Be(3);
     }
