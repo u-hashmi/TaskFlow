@@ -11,7 +11,7 @@
 
 TaskFlow is a full-stack task management application built with ASP.NET Core 10 Web API and Blazor WebAssembly. The project was developed as a capstone QA exercise to demonstrate the application of software quality assurance principles across all layers of a Clean Architecture system.
 
-The automated test suite comprises **83 tests** across five test projects. All 83 tests pass. The Domain layer achieves **77.98% line coverage** and the Application layer achieves **61.56% line coverage**, exceeding the project targets of 70% and 60% respectively.
+The automated test suite comprises **93 tests** across five test projects. All 93 tests pass. The Domain layer achieves **77.98% line coverage** and the Application layer achieves **90.41% line coverage**, exceeding the project targets of 70% and 60% respectively.
 
 During development, six defects were identified and resolved through systematic root-cause analysis. No open defects remain at the time of submission.
 
@@ -56,18 +56,18 @@ Coverage collected via Coverlet (`dotnet test --collect:"XPlat Code Coverage"`).
 | Test Project | Tests | Passed | Failed | Duration |
 |---|---|---|---|---|
 | `TaskFlow.Domain.Tests` | 20 | 20 | 0 | ~75 ms |
-| `TaskFlow.Application.Tests` | 22 | 22 | 0 | ~120 ms |
+| `TaskFlow.Application.Tests` | 32 | 32 | 0 | ~110 ms |
 | `TaskFlow.Infrastructure.Tests` | 15 | 15 | 0 | ~1 s |
 | `TaskFlow.API.Tests` | 21 | 21 | 0 | ~7 s |
 | `TaskFlow.Client.Tests` | 5 | 5 | 0 | ~600 ms |
-| **Total** | **83** | **83** | **0** | **~9 s** |
+| **Total** | **93** | **93** | **0** | **~9 s** |
 
 ### Line Coverage by Layer
 
 | Source Layer | Measured By | Line Rate | Target | Met? |
 |---|---|---|---|---|
 | `TaskFlow.Domain` | `Domain.Tests` | **77.98%** | ≥ 70% | ✓ |
-| `TaskFlow.Application` | `Application.Tests` | **61.56%** | ≥ 60% | ✓ |
+| `TaskFlow.Application` | `Application.Tests` | **90.41%** | ≥ 60% | ✓ |
 | `TaskFlow.Infrastructure` | `Infrastructure.Tests` | 19.46%* | ≥ 50% | — |
 | `TaskFlow.API` (controllers) | `API.Tests` | 36.49%* | — | — |
 | `TaskFlow.Client` | `Client.Tests` | 4.68%* | — | — |

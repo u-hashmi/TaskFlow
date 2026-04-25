@@ -136,7 +136,7 @@ Tests Blazor `TaskCard` component rendering using bUnit. Verifies correct HTML o
 - The SQLite migration baseline exists (`db.Database.EnsureCreated()` succeeds in testing environment).
 
 ### Exit Criteria
-- All 83 automated tests pass (`Failed: 0`).
+- All 93 automated tests pass (`Failed: 0`).
 - Domain layer line coverage ≥ 70%.
 - Application layer line coverage ≥ 60%.
 - All manual test cases have been executed and documented with Actual Results and Status.
