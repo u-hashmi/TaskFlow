@@ -123,8 +123,10 @@ Tests Blazor `TaskCard` component rendering using bUnit. Verifies correct HTML o
 
 ### Manual Tests
 - Use the running application at `https://localhost:5001`.
-- Pre-seeded credentials: none — testers register fresh accounts via the Register page or API.
-- Admin testing requires an account with `Admin` role; the database can be seeded manually via the `SeedAndGetTokensAsync` helper or by directly updating the `Users` table.
+- Pre-seeded credentials: a default Admin account is created automatically on first startup if no Admin exists.
+  - **Email:** `admin@taskflow.com` **Password:** `Admin123!`
+- Regular user accounts are registered fresh via the Register page or API during testing.
+- Admin testing uses the seeded account above. The Admin nav link and `/admin` page are only visible to users with the Admin role.
 
 ---
 

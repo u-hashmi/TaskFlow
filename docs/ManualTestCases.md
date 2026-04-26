@@ -79,8 +79,8 @@
 
 | TC-ID | Description | Preconditions | Steps | Expected Result | Actual Result | Status | Priority |
 |---|---|---|---|---|---|---|---|
-| TC-024 | Admin can view user list | Logged in as Admin-role user | 1. Navigate to `/admin`<br>2. View Users tab | Table lists all registered users with username, email, and role | Pass | Pass | P1 |
-| TC-025 | Admin can view audit logs | Logged in as Admin-role user; some mutating requests have been made | 1. Navigate to `/admin`<br>2. Click Audit Logs tab | Table shows recent POST/PUT/PATCH/DELETE requests with user ID, method, path, and timestamp | Pass | Pass | P2 |
+| TC-024 | Admin can view user list | Logged in as admin (`admin@taskflow.com` / `Admin123!`) | 1. Navigate to `/admin`<br>2. View Users tab | Table lists all registered users with username, email, and role | Pass | Pass | P1 |
+| TC-025 | Admin can view audit logs | Logged in as admin; some mutating requests have been made | 1. Navigate to `/admin`<br>2. Click Audit Logs tab | Table shows recent POST/PUT/PATCH/DELETE requests with user ID, method, path, and timestamp | Pass | Pass | P2 |
 | TC-026 | Non-admin cannot access admin panel | Logged in as regular (User role) user | 1. Navigate to `/admin` directly | Redirect to login or "Not Authorized" page; admin content not shown | Pass | Pass | P1 |
 | TC-027 | Unauthenticated access to admin API returns 401 | No token set | 1. Call `GET /api/admin/users` without Authorization header via Scalar | HTTP 401 Unauthorized | Pass | Pass | P1 |
 

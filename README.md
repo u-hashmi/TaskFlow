@@ -50,6 +50,15 @@ dotnet run --project src/TaskFlow.API
 - App: `https://localhost:5001`
 - Scalar API docs: `https://localhost:5001/scalar`
 
+A default admin account is seeded automatically on first startup:
+
+| Field | Value |
+|---|---|
+| Email | `admin@taskflow.com` |
+| Password | `Admin123!` |
+
+The Admin nav link and `/admin` page (Users + Audit Logs) are only visible after logging in with an Admin-role account.
+
 ### Database migrations
 
 ```bash
@@ -124,6 +133,9 @@ dotnet test --collect:"XPlat Code Coverage"
 
 | Document | Description |
 |---|---|
+| [`docs/Analysis.md`](docs/Analysis.md) | Analysis document — requirements, use cases, data model, context model |
+| [`docs/DesignModels.md`](docs/DesignModels.md) | Design models — architecture, class diagram, ERD, state machine, sequence diagrams |
+| [`docs/Slides.md`](docs/Slides.md) | Presentation slides outline with screenshot placeholders |
 | [`docs/TestPlan.md`](docs/TestPlan.md) | Full QA test plan — scope, strategy, tools, coverage targets |
 | [`docs/ManualTestCases.md`](docs/ManualTestCases.md) | 27 manual test cases across all features |
 | [`docs/FinalReport.md`](docs/FinalReport.md) | Final QA report — results, coverage metrics, defect log, lessons learned |

@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using TaskFlow.Application;
+using TaskFlow.Domain.Entities;
 using TaskFlow.Infrastructure;
 using TaskFlow.Infrastructure.Persistence;
+using TaskFlow.Infrastructure.Services;
 using TaskFlow.API.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -46,6 +48,16 @@ using (var scope = app.Services.CreateScope())
         db.Database.EnsureCreated();
     else
         db.Database.Migrate();
+
+    // Seed a default admin account on first run if none exists.
+    // Credentials: admin@taskflow.com / Admin123!
+    if (!db.Users.Any(u => u.Role == UserRole.Admin))
+    {
+        var hasher = new BcryptPasswordHasher();
+        var admin = User.Create("admin", "admin@taskflow.com", hasher.Hash("Admin123!"), UserRole.Admin);
+        db.Users.Add(admin);
+        db.SaveChanges();
+    }
 }
 
 app.UseBlazorFrameworkFiles();
